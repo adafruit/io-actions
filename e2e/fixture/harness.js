@@ -177,7 +177,16 @@ const harness = window.harness = {
 
   mutatorIcon: blockId => harness.block(blockId).getIcon(Blockly.icons.MutatorIcon.TYPE),
   mutatorCenter: blockId => centerOf(harness.mutatorIcon(blockId).svgRoot),
-  mutatorOpen: blockId => !!harness.mutatorIcon(blockId)?.bubbleIsVisible(),
+  // false if the block is gone too (closing a popup can replace its block)
+  mutatorOpen: blockId => !!harness.block(blockId)
+    ?.getIcon(Blockly.icons.MutatorIcon.TYPE)?.bubbleIsVisible(),
+  // a block of the given type inside an open mutator popup's mini-workspace
+  mutatorBlock: (blockId, type) => harness.mutatorIcon(blockId).getWorkspace()
+    ?.getAllBlocks(false).find(block => block.type === type),
+  mutatorFieldCenter: (blockId, type, fieldName) =>
+    centerOf(harness.mutatorBlock(blockId, type).getField(fieldName).getSvgRoot()),
+  mutatorFieldValue: (blockId, type, fieldName) =>
+    harness.mutatorBlock(blockId, type)?.getFieldValue(fieldName),
 
   categoryNames: () => [...document.querySelectorAll('.blocklyToolboxCategoryLabel')].map(el => el.textContent.trim()),
   categoryCenter: name => centerOf(
@@ -197,6 +206,13 @@ const harness = window.harness = {
 
   editorOpen: () => Blockly.WidgetDiv.isVisible(),
   dropdownOpen: () => Blockly.DropDownDiv.isVisible(),
+  // center of an option in the open dropdown menu, scrolled into view
+  dropdownOptionCenter: text => {
+    const option = [...document.querySelectorAll('.blocklyDropDownDiv [role=option]')]
+      .find(el => el.textContent.trim() === text)
+    option.scrollIntoView({ block: 'nearest' })
+    return centerOf(option)
+  },
   contextMenuItems: () => [...document.querySelectorAll('.blocklyContextMenu .blocklyMenuItem')].map(el => el.textContent.trim()),
 
   // Blockly queues events onto the undo stack on a later task
