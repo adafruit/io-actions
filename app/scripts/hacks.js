@@ -474,6 +474,12 @@ Blockly.config.connectingSnapRadius = 128
     // on a mutator cog — let Blockly's own toggle handle open/close
     if(target.closest('.blocklyMutatorIcon')) { return }
 
+    // in a dropdown menu or text editor opened from a field inside the popup.
+    // Blockly draws these in their own page-level divs, outside the bubble
+    // canvas, so without this, picking a dropdown option inside a popup (e.g.
+    // a schedule block's minute or hour) closed the popup and the choice was lost
+    if(target.closest('.blocklyDropDownDiv, .blocklyWidgetDiv')) { return }
+
     // close all open bubbles:
     Blockly.getMainWorkspace().getAllBlocks()  // all blocks in the workspace
       .flatMap(b => b.icons || [])             // grab the block icons
