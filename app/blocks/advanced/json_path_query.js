@@ -7,7 +7,7 @@ export default {
   colour: '#6B7280',
   inputsInline: true,
 
-  description: "Extract specific values from JSON data using JSONPath query syntax. Query JSON feed data to pull out nested values, array elements, or filtered results. The actual parsing happens server-side - this block defines the query that will be executed on your JSON data.",
+  description: "Extract specific values from JSON data using JSONPath query syntax. Select keys and array elements with a path. Filters and scripts are unsupported.",
 
   connections: {
     mode: "value",
@@ -22,23 +22,12 @@ export default {
 
   inputs: {
     DATA: {
-      description: "The JSON data source to query. This is typically a feed containing JSON data. Connect a feed value or variable that contains valid JSON. The JSONPath query will be applied to this data to extract matching values.",
+      description: "Connect a feed value, variable, or text block containing JSON.",
       check: "expression",
       shadow: "io_text"
     },
     PATH: {
-      description: `
-Enter your JSONPath query string to extract data from JSON.
-
-Examples:
-- '$.store.book[0].title' - Get the title of the first book
-- '$..author' - Get all author values anywhere in the document
-- '$.store.book[?@.price < 10]' - Get books cheaper than 10
-- '$.store.book[*].author' - Get all book authors
-- '$.store.book[-1]' - Get the last book
-
-Query syntax follows RFC 9535 JSONPath specification. The query will be executed server-side when processing your feed data.
-      `,
+      description: "Start at $ and select keys or array elements. For example, $.store.book[0].title reads the first book’s title. The Action checks the path each time it runs.",
       check: "expression",
       shadow: {
         type: "io_text",
